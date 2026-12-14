@@ -1,6 +1,6 @@
 # optlib
 
-A C++17 options-pricing library with Python bindings (pybind11). It prices European and American options
+A C++23 options-pricing library with Python bindings (pybind11). It prices European and American options
 by Black-Scholes, Monte Carlo, a CRR binomial tree and a Crank-Nicolson finite-difference grid, computes the
 Greeks analytically and by bump-and-reprice, and inverts prices to implied volatility. The emphasis is on
 the mathematics: each result is derived in a theory note (`docs/theory/`) and then confirmed numerically in a
@@ -41,7 +41,7 @@ See [`figures/03-convergence.png`](figures/03-convergence.png) and [`figures/02-
 
 ## Build and test
 
-Requires a C++17 compiler (tested with MSVC 2019), CMake 3.21 or newer, and Python 3.11 or newer.
+Requires a C++23 compiler (Visual Studio 2022 or a recent GCC or Clang), CMake 3.21 or newer, and Python 3.11 or newer.
 
 C++ library and tests (Windows, Visual Studio generator, which is multi-config):
 

@@ -5,7 +5,7 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "optlib"
 version = "0.1.0"
-description = "Options pricing library: C++17 core with pybind11 bindings"
+description = "Options pricing library: C++23 core with pybind11 bindings"
 requires-python = ">=3.11"
 dependencies = ["numpy", "pandas", "matplotlib"]
 
