@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(optlib VERSION 0.1.0 LANGUAGES CXX)
+project(optlib VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,7 +15,7 @@ add_library(optlib_core STATIC
   cpp/src/finite_difference.cpp
   cpp/src/implied_vol.cpp
 )
-add_library(optlib:optlib ALIAS optlib_core)
+add_library(optlib::optlib ALIAS optlib_core)
 target_include_directories(optlib_core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cpp/include>)
 target_compile_features(optlib_core PUBLIC cxx_std_23)
 if(MSVC)

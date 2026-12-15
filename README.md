@@ -41,7 +41,7 @@ See [`figures/03-convergence.png`](figures/03-convergence.png) and [`figures/02-
 
 ## Build and test
 
-Requires a C++ compiler (Visual Studio 2022 or a recent GCC or Clang), CMake 3.21 or newer, and Python 3.11 or newer.
+Requires a C++ compiler (Visual Studio 2022 or newer), CMake 4 or newer, and Python 3.11 or newer.
 
 C++ library and tests (Windows, Visual Studio generator, which is multi-config):
 
