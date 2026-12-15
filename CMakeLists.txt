@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(optlib LANGUAGES CXX)
+project(optlib VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,7 +15,9 @@ add_library(optlib_core STATIC
   cpp/src/finite_difference.cpp
   cpp/src/implied_vol.cpp
 )
-target_include_directories(optlib_core PUBLIC cpp/include)
+add_library(optlib:optlib ALIAS optlib_core)
+target_include_directories(optlib_core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cpp/include>)
+target_compile_features(optlib_core PUBLIC cxx_std_23)
 if(MSVC)
   target_compile_options(optlib_core PRIVATE /W4 /permissive-)
 else()
@@ -34,7 +36,7 @@ if(OPTLIB_BUILD_TESTS)
   include(FetchContent)
   FetchContent_Declare(doctest
     GIT_REPOSITORY https://github.com/doctest/doctest.git
-    GIT_TAG v2.4.11)
+    GIT_TAG v2.4.12)
   FetchContent_MakeAvailable(doctest)
   enable_testing()
   add_executable(optlib_tests
@@ -47,6 +49,7 @@ if(OPTLIB_BUILD_TESTS)
     cpp/tests/test_implied_vol.cpp
   )
   target_link_libraries(optlib_tests PRIVATE optlib_core doctest::doctest)
+  target_compile_definitions(optlib_tests PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)
   if(MSVC)
     target_compile_options(optlib_tests PRIVATE /W4 /permissive-)
   else()
