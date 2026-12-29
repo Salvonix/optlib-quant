@@ -68,5 +68,15 @@ jobs:
       - name: Build and install optlib
         run: pip install . scipy nbconvert nbclient ipykernel
       - name: Run every notebook
+        # Each notebook runs even if an earlier one fails, so one run reports every failure.
         # Outputs go to a temporary folder: the committed notebooks keep their outputs.
-        run: jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP/nb" notebooks/*.ipynb
+        run: |
+          failed=""
+          for nb in notebooks/*.ipynb; do
+            echo "::group::$nb"
+            if ! jupyter nbconvert --to notebook --execute --output-dir "$RUNNER_TEMP/nb" "$nb"; then
+              failed="$failed $nb"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::notebooks failed:$failed"; exit 1; fi
