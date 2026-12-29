@@ -1,5 +1,7 @@
 # optlib
 
+[![CI](https://github.com/Salvonix/optlib-quant/actions/workflows/ci.yml/badge.svg)](https://github.com/Salvonix/optlib-quant/actions/workflows/ci.yml)
+
 A C++ options-pricing library with Python bindings (pybind11). It prices European and American options
 by Black-Scholes, Monte Carlo, a CRR binomial tree and a Crank-Nicolson finite-difference grid, computes the
 Greeks analytically and by bump-and-reprice, and inverts prices to implied volatility. The emphasis is on
@@ -35,7 +37,7 @@ See [`figures/03-convergence.png`](figures/03-convergence.png) and [`figures/02-
 | 03 | [Binomial tree](docs/theory/03-binomial.md) / [nb](notebooks/03-binomial.ipynb) | CRR error is O(1/N) with an oscillating term fitted to a Bernoulli polynomial in the lattice offset; averaging and Richardson extrapolation; American exercise boundary; error slope about -1 for every variant. |
 | 04 | [Finite differences](docs/theory/04-finite-difference.md) / [nb](notebooks/04-finite-difference.ipynb) | Crank-Nicolson truncation error including the kink term; unconditional stability but no L-stability; Rannacher start-up removes gamma oscillations (5 / 2 / 1 local maxima for 0 / 1 / 2 steps); PSOR for American puts, within 2e-3 of the tree; second-order slope -2. |
 | 05 | [Greeks by bumping](docs/theory/05-greeks-and-bumping.md) / [nb](notebooks/05-greeks-and-bumping.ipynb) | Truncation plus roundoff gives the optimal step h* (h*^3 = 3 eps \|V\| / \|f'''\| for the central difference); common random numbers for Monte Carlo; why lattice and grid gamma cannot be bumped at a small step. |
-| 06 | [Implied volatility](docs/theory/06-implied-vol.md) / [nb](notebooks/06-implied-vol.ipynb) | Existence and uniqueness; Newton converges monotonically from the sigma* start and diverges from a bad one (vega(0.05) = 3.8e-35); the safeguarded solver; wings where vega is ~0 return a status instead of a wrong value; round trip over a grid of 677 converged cells with worst error 3.04e-10. |
+| 06 | [Implied volatility](docs/theory/06-implied-vol.md) / [nb](notebooks/06-implied-vol.ipynb) | Existence and uniqueness; Newton converges monotonically from the sigma* start and diverges from a bad one (vega(0.05) = 3.8e-35); the safeguarded solver; wings where vega is ~0 return a status instead of a wrong value; round trip over a grid of 677 converged cells with worst error below 1e-9 (3.04e-10 with MSVC, 5.15e-10 with GCC). |
 | 07 | [The SPY smile](docs/theory/07-spy-smile.md) / [nb](notebooks/07-spy-smile.ipynb) | Forward and discount factor from put-call parity regression on 5443 quotes over 21 expiries; the smile and term structure; the skew as a risk-neutral density; the American-minus-European implied-vol gap (0.7 to 1.0 vol points near the money for puts). |
 | 08 | [Delta-hedging P&L](docs/theory/08-hedging-pnl.md) / [nb](notebooks/08-hedging-pnl.ipynb) | P&L equals the gamma-weighted difference of implied and realized variance; hedging at the realized vol; the discrete-hedging error std ~ sqrt(pi/4) sigma vega / sqrt(N); path dependence. |
 
@@ -77,6 +79,8 @@ Each notebook asserts the claims of its note, so a notebook that runs to the end
 
 The SPY option chain is a committed snapshot (`data/spy_chain_2026-12-11.csv`); notebooks and tests never touch the network.
 `python scripts/fetch_spy.py` downloads a fresh chain with yfinance and writes a new dated CSV.
+
+CI (`.github/workflows/ci.yml`) runs on every push and pull request: the C++ tests on Linux (GCC) and Windows (MSVC), again under AddressSanitizer and UBSan, the pytest suite on Python 3.11 and 3.13, and every notebook, so each theory note's claims are re-checked on a second compiler and C library. Where a result depends on floating-point rounding (which refusal a deep in-the-money implied-vol case returns, or the exact worst error over a grid), the notebooks assert the band and the notes give both platforms' values.
 
 ## Layout
 
