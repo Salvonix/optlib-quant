@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(optlib VERSION 0.1.1 LANGUAGES CXX)
+project(optlib VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,6 +14,7 @@ add_library(optlib_core STATIC
   cpp/src/binomial.cpp
   cpp/src/finite_difference.cpp
   cpp/src/implied_vol.cpp
+  cpp/src/realized_vol.cpp
 )
 add_library(optlib::optlib ALIAS optlib_core)
 target_include_directories(optlib_core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/cpp/include>)
@@ -47,6 +48,7 @@ if(OPTLIB_BUILD_TESTS)
     cpp/tests/test_binomial.cpp
     cpp/tests/test_finite_difference.cpp
     cpp/tests/test_implied_vol.cpp
+    cpp/tests/test_realized_vol.cpp
   )
   target_link_libraries(optlib_tests PRIVATE optlib_core doctest::doctest)
   target_compile_definitions(optlib_tests PRIVATE DOCTEST_CONFIG_USE_STD_HEADERS)

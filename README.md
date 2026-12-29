@@ -4,7 +4,8 @@
 
 A C++ options-pricing library with Python bindings (pybind11). It prices European and American options
 by Black-Scholes, Monte Carlo, a CRR binomial tree and a Crank-Nicolson finite-difference grid, computes the
-Greeks analytically and by bump-and-reprice, and inverts prices to implied volatility. The emphasis is on
+Greeks analytically and by bump-and-reprice, inverts prices to implied volatility, and estimates realized volatility from OHLC bars
+(close-to-close, Parkinson, Garman-Klass, Rogers-Satchell, Yang-Zhang). The emphasis is on
 the mathematics: each result is derived in a theory note (`docs/theory/`) and then confirmed numerically in a
 notebook that asserts the claims, including the convergence rates, the error constants and the failure modes of each method.
 The notebooks run on a committed snapshot of the SPY option chain, so the real-data figures are reproducible offline.
@@ -40,6 +41,7 @@ See [`figures/03-convergence.png`](figures/03-convergence.png) and [`figures/02-
 | 06 | [Implied volatility](docs/theory/06-implied-vol.md) / [nb](notebooks/06-implied-vol.ipynb) | Existence and uniqueness; Newton converges monotonically from the sigma* start and diverges from a bad one (vega(0.05) = 3.8e-35); the safeguarded solver; wings where vega is ~0 return a status instead of a wrong value; round trip over a grid of 677 converged cells with worst error below 1e-9 (3.04e-10 with MSVC, 5.2e-10 to 5.8e-10 with GCC). |
 | 07 | [The SPY smile](docs/theory/07-spy-smile.md) / [nb](notebooks/07-spy-smile.ipynb) | Forward and discount factor from put-call parity regression on 5443 quotes over 21 expiries; the smile and term structure; the skew as a risk-neutral density; the American-minus-European implied-vol gap (0.7 to 1.0 vol points near the money for puts). |
 | 08 | [Delta-hedging P&L](docs/theory/08-hedging-pnl.md) / [nb](notebooks/08-hedging-pnl.ipynb) | P&L equals the gamma-weighted difference of implied and realized variance; hedging at the realized vol; the discrete-hedging error std ~ sqrt(pi/4) sigma vega / sqrt(N); path dependence. |
+| 09 | [Realized volatility](docs/theory/09-realized-vol.md) / [nb](notebooks/09-realized-vol.ipynb) | Five estimators from OHLC bars; Parkinson's efficiency 4.91 from the moments of the range, measured 5.2 / 8.0 / 6.3 / 7.3 for Parkinson / Garman-Klass / Rogers-Satchell / Yang-Zhang; range estimators biased low like 1/sqrt(steps per bar) (slope -0.47); drift inflates Parkinson by 39% and Garman-Klass by 14% at 1% per bar while Rogers-Satchell stays within 1%; only close-to-close and Yang-Zhang see overnight gaps. |
 
 ## Build and test
 
@@ -86,14 +88,14 @@ CI (`.github/workflows/ci.yml`) runs on every push and pull request: the C++ tes
 
 ```
 cpp/include/optlib/   public headers: types, math, rng, black_scholes, monte_carlo,
-                      binomial, finite_difference, implied_vol
+                      binomial, finite_difference, implied_vol, realized_vol
 cpp/src/              implementations
 cpp/tests/            C++ unit tests (run through ctest)
 bindings/module.cpp   pybind11 module
 python/optlib/        Python layer: bumps, data, smile, hedging
 tests/                pytest suite
 notebooks/            one executed notebook per note, outputs committed
-docs/theory/          the eight theory notes
+docs/theory/          the nine theory notes
 figures/              figures produced by the notebooks
 data/                 SPY option-chain snapshot
 scripts/fetch_spy.py  refreshes the snapshot

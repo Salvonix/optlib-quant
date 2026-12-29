@@ -2,6 +2,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include <stdexcept>
 #include <vector>
 
 #include "optlib/binomial.hpp"
@@ -10,6 +11,7 @@
 #include "optlib/implied_vol.hpp"
 #include "optlib/math.hpp"
 #include "optlib/monte_carlo.hpp"
+#include "optlib/realized_vol.hpp"
 #include "optlib/rng.hpp"
 #include "optlib/types.hpp"
 
@@ -156,4 +158,42 @@ PYBIND11_MODULE(_core, m) {
             return out;
           },
           py::arg("n"));
+
+  // ---------------------------------------------------------------- realized volatility
+  py::enum_<RVEstimator>(m, "RVEstimator")
+      .value("CloseToClose", RVEstimator::CloseToClose)
+      .value("Parkinson", RVEstimator::Parkinson)
+      .value("GarmanKlass", RVEstimator::GarmanKlass)
+      .value("RogersSatchell", RVEstimator::RogersSatchell)
+      .value("YangZhang", RVEstimator::YangZhang);
+  using Prices = py::array_t<double, py::array::c_style | py::array::forcecast>;
+  auto to_bars = [](const Prices& open, const Prices& high, const Prices& low, const Prices& close) {
+    if (open.ndim() != 1 || high.ndim() != 1 || low.ndim() != 1 || close.ndim() != 1)
+      throw std::invalid_argument("realized volatility: open, high, low and close must be 1-D");
+    const auto n = static_cast<std::size_t>(open.size());
+    if (static_cast<std::size_t>(high.size()) != n || static_cast<std::size_t>(low.size()) != n ||
+        static_cast<std::size_t>(close.size()) != n)
+      throw std::invalid_argument("realized volatility: open, high, low and close must have the same length");
+    std::vector<OHLC> bars(n);
+    const double *o = open.data(), *h = high.data(), *l = low.data(), *c = close.data();
+    for (std::size_t i = 0; i < n; ++i) bars[i] = {o[i], h[i], l[i], c[i]};
+    return bars;
+  };
+  m.def(
+      "realized_variance",
+      [to_bars](const Prices& open, const Prices& high, const Prices& low, const Prices& close,
+                RVEstimator estimator) { return realized_variance(to_bars(open, high, low, close), estimator); },
+      py::arg("open"), py::arg("high"), py::arg("low"), py::arg("close"), py::arg("estimator"),
+      "Variance of log returns per bar from OHLC arrays (time order). Raises ValueError for invalid bars or "
+      "too few of them (3 for CloseToClose and YangZhang, 1 for the others).");
+  m.def(
+      "realized_vol",
+      [to_bars](const Prices& open, const Prices& high, const Prices& low, const Prices& close,
+                RVEstimator estimator, double periods_per_year) {
+        return realized_vol(to_bars(open, high, low, close), estimator, periods_per_year);
+      },
+      py::arg("open"), py::arg("high"), py::arg("low"), py::arg("close"), py::arg("estimator"),
+      py::arg("periods_per_year") = 252.0,
+      "Annualized volatility sqrt(realized_variance * periods_per_year); periods_per_year is the number of "
+      "bars in a year (252 for daily bars, 252 * 390 for 1-minute bars of a US session).");
 }
